@@ -7,8 +7,12 @@
  *   subtraction     - subtração       (a - b)
  *   multiplication  - multiplicação   (a * b)
  *   division        - divisão         (a / b), com erro para divisão por zero
+ *   modulo          - resto da divisão (a % b), com erro para divisão por zero
+ *   power           - potência        (a ^ b)
+ *   squareRoot      - raiz quadrada   (a), com erro para números negativos
  *
- * Uso: node src/calculator.js <operação> <número1> <número2>
+ * Uso: node src/calculator.js <operação> <número1> [número2]
+ * O segundo número é obrigatório, exceto para squareRoot.
  * Ex.: node src/calculator.js addition 2 3
  */
 
@@ -22,21 +26,40 @@ const operations = {
     }
     return a / b;
   },
+  modulo: (a, b) => {
+    if (b === 0) {
+      throw new Error('Erro: módulo por zero não é permitido.');
+    }
+    return a % b;
+  },
+  power: (a, b) => {
+    const result = a ** b;
+    if (!Number.isFinite(result)) {
+      throw new Error('Erro: resultado da potência não é um número finito real.');
+    }
+    return result;
+  },
+  squareRoot: (a) => {
+    if (a < 0) {
+      throw new Error('Erro: raiz quadrada de número negativo não é permitida.');
+    }
+    return Math.sqrt(a);
+  },
 };
 
 function main(args) {
   const [op, rawA, rawB] = args;
 
-  if (!op || rawA === undefined || rawB === undefined || !operations[op]) {
+  if (!op || rawA === undefined || (op !== 'squareRoot' && rawB === undefined) || !operations[op]) {
     console.error(
-      'Uso: node src/calculator.js <addition|subtraction|multiplication|division> <número1> <número2>'
+      'Uso: node src/calculator.js <addition|subtraction|multiplication|division|modulo|power|squareRoot> <número1> [número2]'
     );
     process.exit(1);
   }
 
   const a = Number(rawA);
   const b = Number(rawB);
-  if (Number.isNaN(a) || Number.isNaN(b)) {
+  if (Number.isNaN(a) || (rawB !== undefined && Number.isNaN(b))) {
     console.error('Erro: os operandos devem ser números válidos.');
     process.exit(1);
   }
