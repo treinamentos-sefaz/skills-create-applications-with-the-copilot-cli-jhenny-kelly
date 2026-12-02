@@ -40,12 +40,66 @@ describe('division', () => {
   });
 });
 
+describe('modulo', () => {
+  test.each([
+    [10, 3, 1],
+    [10, 5, 0],
+    [-10, 3, -1],
+    [10, -3, 1],
+    [5.5, 2, 1.5],
+    [0, 3, 0],
+  ])('%s %% %s = %s', (a, b, expected) => {
+    expect(operations.modulo(a, b)).toBe(expected);
+  });
+
+  test.each([0, -0])('módulo por %s lança erro', (b) => {
+    expect(() => operations.modulo(5, b)).toThrow('módulo por zero');
+  });
+});
+
+describe('exponentiation', () => {
+  test.each([
+    [2, 3, 8],
+    [2, 0, 1],
+    [2, -2, 0.25],
+    [-2, 3, -8],
+    [9, 0.5, 3],
+    [0, 2, 0],
+    [0, 0, 1],
+  ])('%s ** %s = %s', (a, b, expected) => {
+    expect(operations.exponentiation(a, b)).toBe(expected);
+  });
+
+  test.each([
+    [-1, 0.5],
+    [0, -1],
+    [10, 1000],
+  ])('rejeita resultado não real ou infinito para %s ** %s', (a, b) => {
+    expect(() => operations.exponentiation(a, b)).toThrow('número real finito');
+  });
+});
+
+describe('squareRoot', () => {
+  test.each([[9, 3], [0, 0], [0.25, 0.5], [2, Math.SQRT2]])(
+    'raiz de %s = %s',
+    (a, expected) => expect(operations.squareRoot(a)).toBeCloseTo(expected)
+  );
+
+  test('raiz de número negativo lança erro', () => {
+    expect(() => operations.squareRoot(-1)).toThrow('número negativo');
+  });
+});
+
 describe('CLI', () => {
   test.each([
     [['addition', '2', '3'], '5'],
     [['subtraction', '10', '4'], '6'],
     [['multiplication', '45', '2'], '90'],
     [['division', '20', '5'], '4'],
+    [['modulo', '10', '3'], '1'],
+    [['exponentiation', '2', '3'], '8'],
+    [['squareRoot', '9'], '3'],
+    [['squareRoot', '0'], '0'],
   ])('%j imprime %s', (args, expected) => {
     const r = run(...args);
     expect(r.status).toBe(0);
@@ -72,5 +126,26 @@ describe('CLI', () => {
     const r = run('addition', 'a', '3');
     expect(r.status).toBe(1);
     expect(r.stderr).toContain('números válidos');
+  });
+
+  test.each([
+    [['modulo', '5', '0'], 'módulo por zero'],
+    [['squareRoot', '-1'], 'número negativo'],
+    [['exponentiation', '-1', '0.5'], 'número real finito'],
+    [['exponentiation', '0', '-1'], 'número real finito'],
+    [['exponentiation', '10', '1000'], 'número real finito'],
+    [['squareRoot', 'abc'], 'números válidos'],
+    [['squareRoot', 'Infinity'], 'números válidos'],
+    [['modulo', '5', 'Infinity'], 'números válidos'],
+    [['exponentiation', 'NaN', '2'], 'números válidos'],
+    [['modulo', '5'], 'Uso:'],
+    [['exponentiation', '2'], 'Uso:'],
+    [['squareRoot'], 'Uso:'],
+    [['toString', '2', '3'], 'Uso:'],
+  ])('%j retorna erro e código 1', (args, message) => {
+    const r = run(...args);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain(message);
+    expect(r.stdout).toBe('');
   });
 });
