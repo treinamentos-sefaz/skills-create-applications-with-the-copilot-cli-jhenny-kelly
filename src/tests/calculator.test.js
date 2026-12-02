@@ -40,12 +40,45 @@ describe('division', () => {
   });
 });
 
+describe('modulo', () => {
+  test('resto da divisão', () => expect(operations.modulo(10, 3)).toBe(1));
+  test('dividendo negativo', () => expect(operations.modulo(-10, 3)).toBe(-1));
+  test('resto decimal', () => expect(operations.modulo(5.5, 2)).toBe(1.5));
+  test('divisor zero lança erro', () => {
+    expect(() => operations.modulo(0, 0)).toThrow('módulo por zero');
+    expect(() => operations.modulo(5, -0)).toThrow('módulo por zero');
+  });
+});
+
+describe('power', () => {
+  test('potência inteira', () => expect(operations.power(2, 3)).toBe(8));
+  test('expoente negativo', () => expect(operations.power(2, -2)).toBe(0.25));
+  test('expoente fracionário', () => expect(operations.power(9, 0.5)).toBe(3));
+  test('resultado não real ou infinito lança erro', () => {
+    expect(() => operations.power(-1, 0.5)).toThrow('potência');
+    expect(() => operations.power(0, -1)).toThrow('potência');
+    expect(() => operations.power(10, 1000)).toThrow('potência');
+  });
+});
+
+describe('squareRoot', () => {
+  test('raiz quadrada', () => expect(operations.squareRoot(9)).toBe(3));
+  test('raiz de zero', () => expect(operations.squareRoot(0)).toBe(0));
+  test('raiz decimal', () => expect(operations.squareRoot(0.25)).toBe(0.5));
+  test('número negativo lança erro', () => {
+    expect(() => operations.squareRoot(-1)).toThrow('raiz quadrada de número negativo');
+  });
+});
+
 describe('CLI', () => {
   test.each([
     [['addition', '2', '3'], '5'],
     [['subtraction', '10', '4'], '6'],
     [['multiplication', '45', '2'], '90'],
     [['division', '20', '5'], '4'],
+    [['modulo', '10', '3'], '1'],
+    [['power', '2', '3'], '8'],
+    [['squareRoot', '9'], '3'],
   ])('%j imprime %s', (args, expected) => {
     const r = run(...args);
     expect(r.status).toBe(0);
@@ -58,6 +91,17 @@ describe('CLI', () => {
     expect(r.stderr).toContain('divisão por zero');
   });
 
+  test.each([
+    [['modulo', '1', '0'], 'módulo por zero'],
+    [['power', '-1', '0.5'], 'potência'],
+    [['power', '0', '-1'], 'potência'],
+    [['squareRoot', '-1'], 'raiz quadrada de número negativo'],
+  ])('%j retorna erro e código 1', (args, message) => {
+    const r = run(...args);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain(message);
+  });
+
   test('operação inválida', () => {
     const r = run('pow', '2', '3');
     expect(r.status).toBe(1);
@@ -66,11 +110,15 @@ describe('CLI', () => {
 
   test('argumentos ausentes', () => {
     expect(run('addition', '2').status).toBe(1);
+    expect(run('modulo', '2').status).toBe(1);
+    expect(run('power', '2').status).toBe(1);
+    expect(run('squareRoot').status).toBe(1);
   });
 
   test('operando não numérico', () => {
     const r = run('addition', 'a', '3');
     expect(r.status).toBe(1);
     expect(r.stderr).toContain('números válidos');
+    expect(run('squareRoot', 'a').stderr).toContain('números válidos');
   });
 });
