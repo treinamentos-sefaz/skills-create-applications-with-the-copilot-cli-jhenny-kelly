@@ -74,3 +74,67 @@ describe('CLI', () => {
     expect(r.stderr).toContain('números válidos');
   });
 });
+
+describe('modulo', () => {
+  test('5 % 2 = 1', () => expect(operations.modulo(5, 2)).toBe(1));
+  test('divisão exata retorna 0', () => expect(operations.modulo(10, 5)).toBe(0));
+  test('dividendo menor que divisor', () => expect(operations.modulo(2, 5)).toBe(2));
+  test('dividendo negativo mantém o sinal', () => expect(operations.modulo(-5, 2)).toBe(-1));
+  test('decimais', () => expect(operations.modulo(5.5, 2)).toBeCloseTo(1.5));
+  test('módulo por zero lança erro', () => {
+    expect(() => operations.modulo(5, 0)).toThrow('módulo por zero');
+  });
+});
+
+describe('power', () => {
+  test('2 ^ 3 = 8', () => expect(operations.power(2, 3)).toBe(8));
+  test('expoente zero retorna 1', () => expect(operations.power(5, 0)).toBe(1));
+  test('expoente negativo', () => expect(operations.power(2, -2)).toBe(0.25));
+  test('base negativa', () => expect(operations.power(-2, 3)).toBe(-8));
+  test('expoente fracionário (raiz)', () => expect(operations.power(9, 0.5)).toBe(3));
+  test('zero elevado a zero', () => expect(operations.power(0, 0)).toBe(1));
+});
+
+describe('squareRoot', () => {
+  test('√16 = 4', () => expect(operations.squareRoot(16)).toBe(4));
+  test('√0 = 0', () => expect(operations.squareRoot(0)).toBe(0));
+  test('não quadrado perfeito', () => expect(operations.squareRoot(2)).toBeCloseTo(1.41421356));
+  test('decimais', () => expect(operations.squareRoot(0.25)).toBe(0.5));
+  test('número negativo lança erro', () => {
+    expect(() => operations.squareRoot(-1)).toThrow('raiz quadrada de número negativo');
+  });
+});
+
+describe('CLI - operações estendidas', () => {
+  test.each([
+    [['modulo', '5', '2'], '1'],
+    [['power', '2', '3'], '8'],
+    [['squareRoot', '16'], '4'],
+  ])('%j', (args, expected) => {
+    const r = run(...args);
+    expect(r.status).toBe(0);
+    expect(r.stdout.trim()).toBe(expected);
+  });
+
+  test('módulo por zero retorna erro e código 1', () => {
+    const r = run('modulo', '5', '0');
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain('módulo por zero');
+  });
+
+  test('raiz quadrada de negativo retorna erro e código 1', () => {
+    const r = run('squareRoot', '-4');
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain('raiz quadrada');
+  });
+
+  test('squareRoot sem operando retorna uso', () => {
+    const r = run('squareRoot');
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain('Uso:');
+  });
+
+  test('power sem segundo operando retorna uso', () => {
+    expect(run('power', '2').status).toBe(1);
+  });
+});
